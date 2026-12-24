@@ -1,0 +1,13 @@
+[
+  {
+    "name": "Борщ",
+    "price": "350",
+    "category": "Первое",
+    "ingredients": [
+      {
+        "name": "Свёкла",
+        "quantity": 0.2
+      }
+    ]
+  }
+]
