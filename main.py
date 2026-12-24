@@ -136,3 +136,12 @@ def save_xml(menu: Menu, path: Path) -> None:
             ET.SubElement(node, "ingredient", name=ingredient.name, quantity=str(ingredient.quantity))
     ET.ElementTree(root).write(path, encoding="utf-8", xml_declaration=True)
 
+if __name__ == "__main__":
+    restaurant = Restaurant("Учебный ресторан", "Москва")
+    service = RestaurantService(restaurant)
+    dish = Dish("Борщ", Decimal("350"), "Первое", [Ingredient("Свёкла", 0.2)])
+    service.add_dish(dish)
+    order = service.create_order([OrderItem(dish, 2)])
+    print(f"Заказ №{order.number}; сумма: {service.order_total(order)} руб.")
+    save_json(restaurant.menu, Path("menu.json"))
+    save_xml(restaurant.menu, Path("menu.xml"))
