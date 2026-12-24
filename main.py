@@ -107,3 +107,32 @@ class RestaurantService:
 
     def order_total(self, order: Order) -> Decimal:
         return sum((item.dish.price * item.quantity for item in order.items), Decimal("0"))
+
+import json
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+def save_json(menu: Menu, path: Path) -> None:
+    data = [{"name": d.name, "price": str(d.price), "category": d.category,
+             "ingredients": [{"name": i.name, "quantity": i.quantity} for i in d.ingredients]}
+            for d in menu.dishes]
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+
+def load_json(path: Path) -> Menu:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        dishes = [Dish(row["name"], Decimal(row["price"]), row["category"],
+                       [Ingredient(i["name"], float(i["quantity"])) for i in row["ingredients"]])
+                  for row in data]
+        return Menu(dishes)
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        raise RestaurantError(f"Не удалось загрузить JSON: {error}") from error
+
+def save_xml(menu: Menu, path: Path) -> None:
+    root = ET.Element("menu")
+    for dish in menu.dishes:
+        node = ET.SubElement(root, "dish", name=dish.name, price=str(dish.price), category=dish.category)
+        for ingredient in dish.ingredients:
+            ET.SubElement(node, "ingredient", name=ingredient.name, quantity=str(ingredient.quantity))
+    ET.ElementTree(root).write(path, encoding="utf-8", xml_declaration=True)
+
